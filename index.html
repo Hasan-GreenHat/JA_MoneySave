@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Saving Goal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont;
+    background: #0f172a;
+    color: #e5e7eb;
+    margin: 0;
+    padding: 16px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+h1, h2 {
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.card {
+    background: #020617;
+    padding: 16px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+}
+
+input, button {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    margin-top: 10px;
+    border-radius: 10px;
+    border: none;
+}
+
+input {
+    background: #020617;
+    color: white;
+    border: 1px solid #334155;
+}
+
+button {
+    background: #22c55e;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.progress-bar {
+    height: 22px;
+    background: #334155;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.progress {
+    height: 100%;
+    background: linear-gradient(90deg,#22c55e,#16a34a);
+    width: 0%;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.stat {
+    background: #020617;
+    padding: 14px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 360px;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #334155;
+    text-align: center;
+    font-size: 14px;
+}
+
+canvas {
+    max-width: 100%;
+}
+
+footer {
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.6;
+    margin-top: 20px;
+}
+
+/* 📱 Mobile tweaks */
+@media (max-width: 600px) {
+    h1 {
+        font-size: 22px;
+    }
+    h2 {
+        font-size: 18px;
+    }
+    .stat {
+        font-size: 13px;
+    }
+}
+
+/* 💻 Desktop enhancements */
+@media (min-width: 900px) {
+    body {
+        padding: 30px;
+    }
+    .card {
+        padding: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>💰 My Saving Challenge</h1>
+
+<div class="card">
+<h2>Add Today’s Saving</h2>
+<input type="number" id="amount" placeholder="Enter amount saved">
+<button onclick="addSaving()">Add Saving</button>
+</div>
+
+<div class="card">
+<h2>📊 Analytics</h2>
+
+<div class="progress-bar">
+    <div class="progress" id="progress"></div>
+</div>
+
+<div class="stats">
+    <div class="stat">🎯 Target<br><b>₹7000</b></div>
+    <div class="stat">💰 Saved<br><b id="saved">₹0</b></div>
+    <div class="stat">❗ Remaining<br><b id="remaining">₹7000</b></div>
+    <div class="stat">📈 Progress<br><b id="percent">0%</b></div>
+    <div class="stat">⏳ Days Left<br><b id="daysLeft">0</b></div>
+    <div class="stat">📆 Daily Need<br><b id="dailyNeed">₹0</b></div>
+</div>
+</div>
+
+<div class="card">
+<h2>📈 Saving Chart</h2>
+<canvas id="chart"></canvas>
+</div>
+
+<div class="card">
+<h2>📅 Saving History</h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Amount (₹)</th>
+</tr>
+</thead>
+<tbody id="history"></tbody>
+</table>
+</div>
+</div>
+
+<footer>
+Built with discipline 💪 | Stay consistent bro
+</footer>
+
+</div>
+
+<script>
+const TARGET = 7000;
+const DEADLINE = new Date("2026-03-22");
+
+let savings = JSON.parse(localStorage.getItem("savings")) || [];
+
+function addSaving() {
+    const amt = Number(document.getElementById("amount").value);
+    if (!amt || amt <= 0) return alert("Enter valid amount");
+
+    savings.push({
+        date: new Date().toLocaleDateString(),
+        amount: amt
+    });
+
+    localStorage.setItem("savings", JSON.stringify(savings));
+    document.getElementById("amount").value = "";
+    updateUI();
+}
+
+function updateUI() {
+    const total = savings.reduce((a,b)=>a+b.amount,0);
+    const remaining = TARGET - total;
+    const percent = Math.min((total/TARGET)*100,100).toFixed(1);
+
+    document.getElementById("saved").innerText = "₹"+total;
+    document.getElementById("remaining").innerText = "₹"+remaining;
+    document.getElementById("percent").innerText = percent+"%";
+    document.getElementById("progress").style.width = percent+"%";
+
+    const today = new Date();
+    const daysLeft = Math.max(Math.ceil((DEADLINE - today)/(1000*60*60*24)),0);
+    document.getElementById("daysLeft").innerText = daysLeft;
+    document.getElementById("dailyNeed").innerText =
+        daysLeft ? "₹"+Math.ceil(remaining/daysLeft) : "₹0";
+
+    const history = document.getElementById("history");
+    history.innerHTML = "";
+    savings.forEach(s=>{
+        history.innerHTML += `<tr><td>${s.date}</td><td>₹${s.amount}</td></tr>`;
+    });
+
+    updateChart();
+}
+
+let chart;
+function updateChart() {
+    const labels = savings.map(s=>s.date);
+    const data = savings.reduce((arr,s)=>{
+        arr.push((arr.at(-1)||0)+s.amount);
+        return arr;
+    },[]);
+
+    if(chart) chart.destroy();
+
+    chart = new Chart(document.getElementById("chart"), {
+        type: "line",
+        data: {
+            labels,
+            datasets: [{
+                label: "Total Saved",
+                data,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
