@@ -87,6 +87,13 @@ button {
     font-size: 14px;
 }
 
+/* 🔒 CHART HEIGHT FIX */
+.chart-container {
+    position: relative;
+    height: 260px;
+    width: 100%;
+}
+
 .table-wrapper {
     overflow-x: auto;
 }
@@ -104,10 +111,6 @@ th, td {
     font-size: 14px;
 }
 
-canvas {
-    max-width: 100%;
-}
-
 footer {
     text-align: center;
     font-size: 13px;
@@ -115,27 +118,9 @@ footer {
     margin-top: 20px;
 }
 
-/* 📱 Mobile tweaks */
 @media (max-width: 600px) {
-    h1 {
-        font-size: 22px;
-    }
-    h2 {
-        font-size: 18px;
-    }
-    .stat {
-        font-size: 13px;
-    }
-}
-
-/* 💻 Desktop enhancements */
-@media (min-width: 900px) {
-    body {
-        padding: 30px;
-    }
-    .card {
-        padding: 22px;
-    }
+    h1 { font-size: 22px; }
+    h2 { font-size: 18px; }
 }
 </style>
 </head>
@@ -170,7 +155,9 @@ footer {
 
 <div class="card">
 <h2>📈 Saving Chart</h2>
-<canvas id="chart"></canvas>
+<div class="chart-container">
+    <canvas id="chart"></canvas>
+</div>
 </div>
 
 <div class="card">
@@ -254,14 +241,20 @@ function updateChart() {
         data: {
             labels,
             datasets: [{
-                label: "Total Saved",
                 data,
-                fill: true
+                fill: true,
+                tension: 0.4
             }]
         },
         options: {
             responsive: true,
-            maintainAspectRatio: false
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
         }
     });
 }
